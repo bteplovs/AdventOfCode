@@ -1,35 +1,30 @@
 
 import math
 
-class Heap:
-    def __init__(self):
-        self._heap = []
 
-    def _perc_down(self, i):
-        while 2 * i + 1 < len(self._heap):
-            sm_child = self._get_min_child(i)
-            if self._heap[i] > self._heap[sm_child]:
-                self._heap[i], self._heap[sm_child] = (
-                    self._heap[sm_child],
-                    self._heap[i],
-                )
+class Gizmo:
+    def __init__(self, input_file):
+        self.inputs = self.get_inputs(input_file)
+
+    def get_inputs(self, input_file):
+        with open(input_file, "r") as file:
+            result = []
+            for line in file:
+                result.append(int(line))
+    
+            return result
+
+    def get_most_common(self, count):
+        dic = {}
+        for input in self.inputs:
+            if input not in dic:
+                dic[input] = 1
             else:
-                break
-            i = sm_child
+                dic[input] += 1
 
-    def _get_min_child(self, i):
-        if 2 * i + 2 > len(self._heap) - 1:
-            return 2 * i + 1
-        if self._heap[2 * i + 1] < self._heap[2 * i + 2]:
-            return 2 * i + 1
-        return 2 * i + 2
+        top_three = [x for x, y in sorted(dic.items(), key=lambda item: item[1], reverse=True)][:count]
+        return math.prod(top_three)
 
-    def heapify(self, not_a_heap):
-        self._heap = not_a_heap[:]
-        i = len(self._heap) // 2 - 1
-        while i >= 0:
-            self._perc_down(i)
-            i = i - 1
 
 def read_input(filename):
     with open(filename, "r") as file:
@@ -38,14 +33,9 @@ def read_input(filename):
             result.append(int(line))
 
         return result
-            
-def get_code(filename):
-    heap = Heap()
-    heap.heapify(list(set(read_input(filename))))
-    return math.prod(heap._heap[:3])
-    
 
+def main():
+    gizmo = Gizmo('input.txt')
+    print(gizmo.get_most_common(3))
 
-print(get_code('input.txt'))
-
-
+main()
